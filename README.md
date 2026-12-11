@@ -19,5 +19,22 @@ To reuse sources you already have, pass `-DFETCHCONTENT_SOURCE_DIR_JUCE=<path>`,
 
 ```sh
 cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+cmake --build build --config Release
 ```
+
+Visual Studio and Xcode ignore `CMAKE_BUILD_TYPE` and take the configuration from `--config` instead.
+
+## Install
+
+```sh
+cmake --install build --config Release
+```
+
+This copies the extension into the `UserPlugins` folder of REAPER's resource path:
+
+- Windows: `%APPDATA%\REAPER`
+- macOS: `~/Library/Application Support/REAPER`
+- Linux: `~/.config/REAPER`
+
+To install elsewhere, such as into a portable REAPER, pass `-DCMAKE_INSTALL_PREFIX=<resource path>` when configuring.
+Restart REAPER to load the extension, then run the "Hello World Demo" action to show or hide its window.
