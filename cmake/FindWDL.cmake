@@ -25,7 +25,7 @@ find_package_handle_standard_args(
 add_library(wdl ${WDL_DIR}/wingui/wndsize.cpp)
 
 target_compile_definitions(wdl INTERFACE WDL_NO_DEFINE_MINMAX)
-target_include_directories(wdl INTERFACE ${WDL_INCLUDE_DIR})
+target_include_directories(wdl SYSTEM INTERFACE ${WDL_INCLUDE_DIR})
 
 if(NOT WIN32)
     find_package(SWELL REQUIRED)

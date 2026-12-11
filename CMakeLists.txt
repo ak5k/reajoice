@@ -9,6 +9,7 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
     GIT_TAG master
     GIT_SHALLOW TRUE
+    SYSTEM
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(juce)
@@ -18,6 +19,7 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/justinfrankel/WDL.git
     GIT_TAG main
     GIT_SHALLOW TRUE
+    SYSTEM
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(wdl_source)
@@ -27,6 +29,7 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/justinfrankel/reaper-sdk.git
     GIT_TAG main
     GIT_SHALLOW TRUE
+    SYSTEM
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(reaper_sdk_source)
@@ -103,7 +106,7 @@ file(
 target_sources(reaper_${PROJECT_NAME} PRIVATE ${_SOURCES})
 target_include_directories(
     reaper_${PROJECT_NAME}
-    PRIVATE
+    SYSTEM PRIVATE
     "${REAJOICE_REAPER_SDK_SOURCE_DIR}/sdk"
 )
 
