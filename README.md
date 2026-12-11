@@ -14,20 +14,21 @@ Dependencies are fetched from GitHub with CMake `FetchContent` on first configur
 - WDL
 - reaper-sdk
 
-Each build folder keeps its own copy in `<build folder>/_deps`, so builds for different platforms or compilers, such as Windows and WSL, never share state.
-To reuse sources you already have, pass `-DFETCHCONTENT_SOURCE_DIR_JUCE=<path>`, and likewise `FETCHCONTENT_SOURCE_DIR_WDL_SOURCE` and `FETCHCONTENT_SOURCE_DIR_REAPER_SDK_SOURCE`.
+Configure and build with the preset for your platform: `windows` (Visual Studio), `macos` (Xcode) or `linux` (Ninja).
 
 ```sh
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
+cmake --preset linux
+cmake --build --preset linux
 ```
 
-Visual Studio and Xcode ignore `CMAKE_BUILD_TYPE` and take the configuration from `--config` instead.
+Each preset builds into its own folder, `build/<preset>`, with its own copy of the dependencies in `build/<preset>/_deps`, so builds for different platforms, such as Windows and WSL, never share state.
+To reuse sources you already have, pass `-DFETCHCONTENT_SOURCE_DIR_JUCE=<path>` when configuring, and likewise `FETCHCONTENT_SOURCE_DIR_WDL_SOURCE` and `FETCHCONTENT_SOURCE_DIR_REAPER_SDK_SOURCE`.
+For local overrides, add your own presets in `CMakeUserPresets.json`, which Git ignores.
 
 ## Install
 
 ```sh
-cmake --install build --config Release
+cmake --install build/linux --config Release
 ```
 
 This copies the extension into the `UserPlugins` folder of REAPER's resource path:
