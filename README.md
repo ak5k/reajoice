@@ -17,8 +17,8 @@ Dependencies are fetched from GitHub with CMake `FetchContent` on first configur
 Configure and build with the preset for your platform: `windows` (Visual Studio), `macos` (Xcode) or `linux` (Ninja).
 
 ```sh
-cmake --preset linux
-cmake --build --preset linux
+cmake --preset <preset>
+cmake --build --preset <preset>
 ```
 
 Each preset builds into its own folder, `build/<preset>`, with its own copy of the dependencies in `build/<preset>/_deps`, so builds for different platforms, such as Windows and WSL, never share state.
@@ -28,7 +28,7 @@ For local overrides, add your own presets in `CMakeUserPresets.json`, which Git 
 ## Install
 
 ```sh
-cmake --install build/linux --config Release
+cmake --install build/<preset> --config Release
 ```
 
 This copies the extension into the `UserPlugins` folder of REAPER's resource path:

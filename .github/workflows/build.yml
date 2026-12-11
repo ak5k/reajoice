@@ -69,17 +69,38 @@ jobs:
       contents: write
 
     steps:
+      # Uploading to a tag that already has a published release would replace its files.
+      - name: Refuse to touch a published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if is_draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null) \
+            && [ "$is_draft" != "true" ]; then
+            echo "::error::Release $TAG is already published; not changing it."
+            exit 1
+          fi
+
+      # One folder per artifact, so two jobs that build the same file name can't overwrite each other.
       - uses: actions/download-artifact@v8
         with:
           pattern: reajoice-*
           path: dist
-          merge-multiple: true
+
+      - name: Check for duplicate file names
+        run: |
+          duplicates=$(find dist -type f -printf '%f\n' | sort | uniq -d)
+          if [ -n "$duplicates" ]; then
+            echo "::error::Several build jobs produced: $duplicates"
+            exit 1
+          fi
+          find dist -type f
 
       - uses: softprops/action-gh-release@v3
         with:
           draft: true
           files: |
-            dist/*.dll
-            dist/*.dylib
-            dist/*.so
+            dist/*/*.dll
+            dist/*/*.dylib
+            dist/*/*.so
           fail_on_unmatched_files: true
