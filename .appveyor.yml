@@ -9,10 +9,10 @@ build_script:
 for:
   - matrix: { only: [ appveyor_build_worker_image: &linux Ubuntu2204 ] }
     install: |-
-      # set -e
+      set -e
 
       sudo sed -i 's/apt.postgresql.org/apt-archive.postgresql.org/' /etc/apt/sources.list
-      sudo rm /etc/apt/sources.list.d/google-chrome.list
+      sudo rm -f /etc/apt/sources.list.d/google-chrome.list
 
       sudo apt-get clean -y
       sudo apt-get autoclean -y
