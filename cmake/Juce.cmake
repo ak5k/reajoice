@@ -19,8 +19,6 @@ target_link_libraries(
     PRIVATE
         juce::juce_audio_utils
         juce::juce_recommended_config_flags
-        $<IF:$<BOOL:${CI}>,juce::juce_recommended_lto_flags,>
-        # juce::juce_recommended_warning_flags
 )
 
 target_compile_definitions(
@@ -39,11 +37,3 @@ set_target_properties(
         JUCE_NEEDS_CURL
             FALSE
 )
-
-if(MSVC)
-    set(CMAKE_MSVC_RUNTIME_LIBRARY
-        "MultiThreaded$<$<CONFIG:Debug>:Debug>"
-        CACHE INTERNAL
-        ""
-    )
-endif()
