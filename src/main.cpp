@@ -61,6 +61,15 @@ bool OnAction(KbdSectionInfo* sec, int command, int val, int valhw, int relmode,
     return true;
 }
 
+// Lets REAPER show the action as on while the window is visible.
+int ToggleState(int command)
+{
+    if (command != commandId)
+        return -1;
+
+    return state->mainWindow->isVisible() ? 1 : 0;
+}
+
 void MessagePump()
 {
     juce::MessageManager::getInstanceWithoutCreating()->runDispatchLoopUntil(1);
@@ -79,6 +88,7 @@ int Load(reaper_plugin_info_t* rec)
 
     commandId = plugin_register("custom_action", (void*)&customAction);
     plugin_register("hookcommand2", (void*)OnAction);
+    plugin_register("toggleaction", (void*)ToggleState);
 
     return 1;
 }
@@ -92,6 +102,7 @@ void Unload()
 #if JUCE_LINUX
     plugin_register("-timer", (void*)MessagePump);
 #endif
+    plugin_register("-toggleaction", (void*)ToggleState);
     plugin_register("-hookcommand2", (void*)OnAction);
     plugin_register("-custom_action", (void*)&customAction);
 
