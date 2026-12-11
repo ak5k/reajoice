@@ -127,12 +127,6 @@ install(
 )
 
 find_package(WDL REQUIRED)
-target_link_libraries(reaper_${PROJECT_NAME} PRIVATE WDL::WDL)
-if(NOT WIN32)
-    find_package(SWELL REQUIRED)
-endif()
-if(SWELL_FOUND)
-    target_link_libraries(reaper_${PROJECT_NAME} PRIVATE SWELL::swell)
-endif()
+target_link_libraries(reaper_${PROJECT_NAME} PRIVATE WDL::WDL) # brings SWELL on macOS and Linux
 
 include(Juce)

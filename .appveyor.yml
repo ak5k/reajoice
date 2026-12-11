@@ -23,7 +23,7 @@ for:
 
       install-deps() {
         local arch="$1"; shift
-        local native=("$@" php-cli qemu-user-binfmt)
+        local native=("$@" qemu-user-binfmt)
         local target=(
           libasound2-dev libjack-jackd2-dev \
           ladspa-sdk \

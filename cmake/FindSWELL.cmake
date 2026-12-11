@@ -2,20 +2,17 @@ if(SWELL_FOUND)
     return()
 endif()
 
-find_package(WDL REQUIRED)
-
 find_path(
     SWELL_INCLUDE_DIR
     NAMES
         swell/swell.h
     PATHS
-        ${WDL_DIR}
+        ${REAJOICE_WDL_SOURCE_DIR}/WDL
     NO_DEFAULT_PATH
 )
 mark_as_advanced(SWELL_INCLUDE_DIR)
 
 set(SWELL_DIR "${SWELL_INCLUDE_DIR}/swell")
-set(SWELL_RESGEN "${SWELL_DIR}/swell_resgen.php")
 
 include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(SWELL REQUIRED_VARS SWELL_DIR)
