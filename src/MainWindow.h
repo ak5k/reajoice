@@ -1,3 +1,5 @@
+#pragma once
+
 #include "HelloWorldDemo.h"
 
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -5,7 +7,7 @@
 class MainWindow : public juce::DocumentWindow
 {
 public:
-    MainWindow(const juce::String& name, juce::Component* c)
+    MainWindow(const juce::String& name, juce::Component* content)
         : DocumentWindow(
               name,
               juce::Desktop::getInstance().getDefaultLookAndFeel().findColour(ResizableWindow::backgroundColourId),
@@ -14,24 +16,25 @@ public:
     {
         // Juce boilerplate code to set up the main window
         setUsingNativeTitleBar(true);
-        setContentOwned(c, true);
+        setContentOwned(content, true);
 
         setResizable(true, false);
         setResizeLimits(300, 250, 10000, 10000);
         centreWithSize(getWidth(), getHeight());
 
-        // setVisible(true);
-
+        // Example of doing something after a delay: show the window one second
+        // after REAPER loads the extension. Remove it to start hidden.
+        // SafePointer becomes null if the window is deleted before the timer fires.
+        juce::Component::SafePointer<MainWindow> window(this);
         juce::Timer::callAfterDelay(
             1000,
-            [this]()
+            [window]()
             {
-                // This is just an example of how to use a timer to do something after a delay
-                // You can remove this if you don't need it
-                setVisible(true);
-                this->toFront(false);
+                if (window == nullptr)
+                    return;
 
-                juce::Logger::writeToLog("MainWindow is now visible!");
+                window->setVisible(true);
+                window->toFront(false);
 
                 DBG("MainWindow is now visible!");
             }
@@ -41,7 +44,6 @@ public:
     void closeButtonPressed() override
     {
         setVisible(false);
-        // or shutdown/delete/free etc
     }
 
 private:
