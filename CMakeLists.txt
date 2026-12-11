@@ -2,14 +2,6 @@ cmake_minimum_required(VERSION 3.28)
 
 project(reajoice VERSION 0.2.0)
 
-set(
-    FETCHCONTENT_BASE_DIR
-    "${CMAKE_SOURCE_DIR}/.deps"
-    CACHE PATH
-    "Directory used by FetchContent for third-party sources"
-    FORCE
-)
-
 include(FetchContent)
 
 FetchContent_Declare(
