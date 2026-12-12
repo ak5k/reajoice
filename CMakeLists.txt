@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(reajoice VERSION 0.2.0)
+project(reajoice VERSION 0.3.0)
 
 include(FetchContent)
 
