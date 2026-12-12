@@ -1,113 +1,80 @@
+// The REAPER side of the extension: the entry point REAPER calls, and the
+// actions it registers. The JUCE side lives behind app.h.
+
 #define REAPERAPI_IMPLEMENT
 #define REAPERAPI_MINIMAL
 #define REAPERAPI_WANT_plugin_register
 #include <reaper_plugin_functions.h>
-//
-#include "MainWindow.h"
-#include <juce_core/juce_core.h>
 
-#include <memory>
+#include "app.h"
 
 namespace reajoice
 {
 
-struct State
-{
-    State()
-    {
-        juce::initialiseJuce_GUI();
+static bool loaded = false;
 
-        juce::MessageManager* messageManager = juce::MessageManager::getInstanceWithoutCreating();
-        messageManager->setCurrentThreadAsMessageThread();
-
-        // The window takes ownership of its content component.
-        mainWindow = std::make_unique<MainWindow>("Hello World Demo", new HelloWorldDemo());
-    }
-
-    ~State()
-    {
-        // The window must go before JUCE shuts down.
-        mainWindow.reset();
-
-        juce::shutdownJuce_GUI();
-    }
-
-    std::unique_ptr<MainWindow> mainWindow;
-
-private:
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(State)
-};
-
-// Owned through a raw pointer on purpose: REAPER calls the entry point with
-// rec == nullptr to unload, and that is where JUCE must shut down. A static
-// smart pointer would instead run JUCE teardown from the DLL unload handler.
-State* state = nullptr;
-
-int commandId = 0;
-custom_action_register_t customAction = {
+static int commandId = 0;
+static custom_action_register_t customAction = {
     0,
     "AK5K_HelloWorldDemo",
     "Hello World Demo",
     nullptr,
 };
 
-bool OnAction(KbdSectionInfo* sec, int command, int val, int valhw, int relmode, HWND hwnd)
+static bool OnAction(KbdSectionInfo* sec, int command, int val, int valhw, int relmode, HWND hwnd)
 {
     if (command != commandId)
         return false;
 
-    state->mainWindow->setVisible(!state->mainWindow->isVisible());
+    ToggleMainWindow();
 
     return true;
 }
 
 // Lets REAPER show the action as on while the window is visible.
-int ToggleState(int command)
+static int ToggleState(int command)
 {
     if (command != commandId)
         return -1;
 
-    return state->mainWindow->isVisible() ? 1 : 0;
+    return IsMainWindowVisible();
 }
 
-void MessagePump()
-{
-    juce::MessageManager::getInstanceWithoutCreating()->runDispatchLoopUntil(1);
-}
-
-int Load(reaper_plugin_info_t* rec)
+static int Load(reaper_plugin_info_t* rec)
 {
     if (rec->caller_version != REAPER_PLUGIN_VERSION || REAPERAPI_LoadAPI(rec->GetFunc) != 0)
         return 0;
 
-    state = new State();
+    StartApp();
 
-#if JUCE_LINUX
-    plugin_register("timer", (void*)MessagePump);
+#ifdef __linux__
+    // JUCE on Linux runs its own event loop, which REAPER does not drive.
+    plugin_register("timer", (void*)DispatchAppMessages);
 #endif
 
     commandId = plugin_register("custom_action", (void*)&customAction);
     plugin_register("hookcommand2", (void*)OnAction);
     plugin_register("toggleaction", (void*)ToggleState);
 
+    loaded = true;
     return 1;
 }
 
-void Unload()
+static void Unload()
 {
     // Nothing was registered if Load() failed.
-    if (state == nullptr)
+    if (!loaded)
         return;
 
-#if JUCE_LINUX
-    plugin_register("-timer", (void*)MessagePump);
+#ifdef __linux__
+    plugin_register("-timer", (void*)DispatchAppMessages);
 #endif
     plugin_register("-toggleaction", (void*)ToggleState);
     plugin_register("-hookcommand2", (void*)OnAction);
     plugin_register("-custom_action", (void*)&customAction);
 
-    delete state;
-    state = nullptr;
+    StopApp();
+    loaded = false;
 }
 
 } // namespace reajoice
@@ -124,4 +91,4 @@ extern "C"
 
         return reajoice::Load(rec);
     }
-};
+}

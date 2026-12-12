@@ -88,7 +88,38 @@ endif()
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(reaper_sdk)
 
-add_library(reaper_${PROJECT_NAME} SHARED)
+# Core: the JUCE side, every source except the REAPER entry point. Its interface
+# (app.h) has no JUCE types, so JUCE stays private to this library.
+file(
+    GLOB_RECURSE CORE_SOURCES
+    CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/src/*.c"
+    "${PROJECT_SOURCE_DIR}/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/*.h"
+    "${PROJECT_SOURCE_DIR}/src/*.hpp"
+)
+list(FILTER CORE_SOURCES EXCLUDE REGEX "_test\\.cpp$")
+list(REMOVE_ITEM CORE_SOURCES "${PROJECT_SOURCE_DIR}/src/main.cpp")
+
+add_library(${PROJECT_NAME}_lib STATIC ${CORE_SOURCES})
+target_link_libraries(
+    ${PROJECT_NAME}_lib
+    PRIVATE
+        juce::juce_audio_utils
+        juce::juce_recommended_config_flags
+)
+target_compile_definitions(
+    ${PROJECT_NAME}_lib
+    PRIVATE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        # Lets the Linux message pump call MessageManager::runDispatchLoopUntil().
+        JUCE_MODAL_LOOPS_PERMITTED=1
+)
+
+# Final target: the extension REAPER loads. Only the entry point, which talks
+# to REAPER and calls into the core.
+add_library(reaper_${PROJECT_NAME} SHARED "${PROJECT_SOURCE_DIR}/src/main.cpp")
 set_target_properties(
     reaper_${PROJECT_NAME}
     PROPERTIES
@@ -97,30 +128,11 @@ set_target_properties(
         OUTPUT_NAME
             "reaper_${PROJECT_NAME}-${ARCH_NAME}"
 )
-
-file(
-    GLOB_RECURSE _SOURCES
-    CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.hpp"
-)
-target_sources(reaper_${PROJECT_NAME} PRIVATE ${_SOURCES})
 target_link_libraries(
     reaper_${PROJECT_NAME}
     PRIVATE
+        ${PROJECT_NAME}_lib
         reaper::sdk
-        juce::juce_audio_utils
-        juce::juce_recommended_config_flags
-)
-target_compile_definitions(
-    reaper_${PROJECT_NAME}
-    PRIVATE
-        JUCE_WEB_BROWSER=0
-        JUCE_USE_CURL=0
-        # Lets the Linux message pump call MessageManager::runDispatchLoopUntil().
-        JUCE_MODAL_LOOPS_PERMITTED=1
 )
 
 set(REAPER_USER_PLUGINS "UserPlugins")

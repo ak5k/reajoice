@@ -6,6 +6,24 @@ A cross-platform [CMake](https://cmake.org) project template for developing [REA
 Based on [ReaPack](https://github.com/cfillion/ReaPack).
 See also [JUCE tutorials](https://juce.com/learn/tutorials/).
 
+## Layout
+
+```text
+REAPER --loads--> reaper_reajoice-<arch>   shared library: src/main.cpp
+                    |  entry point, REAPER API, actions; no JUCE headers
+                    |  calls plain functions declared in src/app.h
+                    v
+                  reajoice_lib             static library: the rest of src/
+                    |  JUCE lifecycle, windows, components
+                    v
+                  JUCE modules
+```
+
+REAPER-facing code (registering actions, hooks and timers) goes in `main.cpp`; JUCE code goes in the core, behind `app.h`.
+Every source in `src/` except `main.cpp` builds into the core, which does not see the REAPER SDK headers.
+To call the REAPER API from the core, link `reaper::sdk` to `reajoice_lib` in `CMakeLists.txt`, and add a `REAPERAPI_WANT_<function>` line for each function to `main.cpp`, which defines the function pointers; to add another REAPER-facing source to the extension instead, add it to `reaper_reajoice` and remove it from the core's sources there, as is done for `main.cpp`.
+`reaper::sdk` (in `cmake/reaper_sdk.cmake`) brings the REAPER SDK headers, WDL and, on macOS and Linux, SWELL, which the SDK headers need there.
+
 ## Build
 
 Dependencies are fetched from GitHub with CMake `FetchContent` on first configure, each pinned in `CMakeLists.txt`:
