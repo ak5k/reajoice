@@ -36,12 +36,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(reaper_sdk_source)
 
-set(REAJOICE_JUCE_SOURCE_DIR "${juce_SOURCE_DIR}" CACHE INTERNAL "")
-set(REAJOICE_WDL_SOURCE_DIR "${wdl_source_SOURCE_DIR}" CACHE INTERNAL "")
-set(REAJOICE_REAPER_SDK_SOURCE_DIR "${reaper_sdk_source_SOURCE_DIR}" CACHE INTERNAL "")
-
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
-
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
     if(WIN32)
         set(USER_CONFIG_DIR "$ENV{APPDATA}")
@@ -69,6 +63,7 @@ endif()
 
 string(TOLOWER "${ARCH_NAME}" ARCH_NAME)
 
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET "hidden")
@@ -86,6 +81,9 @@ if(NOT WIN32)
         -fdiagnostics-color
     )
 endif()
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(reaper_sdk)
 
 add_library(reaper_${PROJECT_NAME} SHARED)
 set_target_properties(
@@ -106,10 +104,20 @@ file(
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.hpp"
 )
 target_sources(reaper_${PROJECT_NAME} PRIVATE ${_SOURCES})
-target_include_directories(
+target_link_libraries(
     reaper_${PROJECT_NAME}
-    SYSTEM PRIVATE
-    "${REAJOICE_REAPER_SDK_SOURCE_DIR}/sdk"
+    PRIVATE
+        reaper::sdk
+        juce::juce_audio_utils
+        juce::juce_recommended_config_flags
+)
+target_compile_definitions(
+    reaper_${PROJECT_NAME}
+    PRIVATE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        # Lets the Linux message pump call MessageManager::runDispatchLoopUntil().
+        JUCE_MODAL_LOOPS_PERMITTED=1
 )
 
 set(REAPER_USER_PLUGINS "UserPlugins")
@@ -122,8 +130,3 @@ install(
     LIBRARY
         DESTINATION "${REAPER_USER_PLUGINS}" # Linux .so/macOS .dylib
 )
-
-find_package(WDL REQUIRED)
-target_link_libraries(reaper_${PROJECT_NAME} PRIVATE WDL::WDL) # brings SWELL on macOS and Linux
-
-include(Juce)
