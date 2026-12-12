@@ -7,18 +7,20 @@ include(FetchContent)
 FetchContent_Declare(
     juce
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-    GIT_TAG master
+    GIT_TAG 9.0.7
     GIT_SHALLOW TRUE
     SYSTEM
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(juce)
 
+# WDL and reaper-sdk have no release tags, so pin a commit. A commit cannot be
+# fetched shallowly with Git, so download that commit's archive instead.
 FetchContent_Declare(
     wdl_source
-    GIT_REPOSITORY https://github.com/justinfrankel/WDL.git
-    GIT_TAG main
-    GIT_SHALLOW TRUE
+    URL https://github.com/justinfrankel/WDL/archive/7e9c721bfc2a0bd0a439f9dac60bdd2c66612b41.tar.gz
+    URL_HASH
+        SHA256=404a2353e29af0e055e80e3e2e2f7966228ef16e1a80f2e6f233f4a746174b8f
     SYSTEM
     EXCLUDE_FROM_ALL
 )
@@ -26,9 +28,9 @@ FetchContent_MakeAvailable(wdl_source)
 
 FetchContent_Declare(
     reaper_sdk_source
-    GIT_REPOSITORY https://github.com/justinfrankel/reaper-sdk.git
-    GIT_TAG main
-    GIT_SHALLOW TRUE
+    URL https://github.com/justinfrankel/reaper-sdk/archive/61cc0d4ada1e4d8438186ed8ba5e5f9d72b148b9.tar.gz
+    URL_HASH
+        SHA256=fe9083c14f72dcc7eb52eca9d80cdbe83cd067942921203ad71a49c32bda5a25
     SYSTEM
     EXCLUDE_FROM_ALL
 )

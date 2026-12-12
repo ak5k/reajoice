@@ -8,11 +8,10 @@ See also [JUCE tutorials](https://juce.com/learn/tutorials/).
 
 ## Build
 
-Dependencies are fetched from GitHub with CMake `FetchContent` on first configure:
+Dependencies are fetched from GitHub with CMake `FetchContent` on first configure, each pinned in `CMakeLists.txt`:
 
-- JUCE
-- WDL
-- reaper-sdk
+- JUCE, at a release tag
+- WDL and reaper-sdk, at a commit, since they have no releases; to update one, change the commit in its archive URL and its `URL_HASH`
 
 Configure and build with the preset for your platform: `windows` (Visual Studio), `macos` (Xcode) or `linux` (Ninja).
 
