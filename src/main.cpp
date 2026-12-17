@@ -3,6 +3,7 @@
 
 #define REAPERAPI_IMPLEMENT
 #define REAPERAPI_MINIMAL
+#define REAPERAPI_WANT_ShowConsoleMsg
 #define REAPERAPI_WANT_plugin_register
 #include <reaper_plugin_functions.h>
 
@@ -45,6 +46,16 @@ static int Load(reaper_plugin_info_t* rec)
     if (rec->caller_version != REAPER_PLUGIN_VERSION || REAPERAPI_LoadAPI(rec->GetFunc) != 0)
         return 0;
 
+    // Fails if another extension already uses the same action id. Stay loaded but
+    // idle then: returning 0 makes REAPER 7.86 unload the extension and later
+    // crash on quit, when it calls the unloaded entry point.
+    commandId = plugin_register("custom_action", (void*)&customAction);
+    if (commandId == 0)
+    {
+        ShowConsoleMsg("Hello World Demo did not start: another extension already uses its action id.\n");
+        return 1;
+    }
+
     StartApp();
 
 #ifdef __linux__
@@ -52,7 +63,6 @@ static int Load(reaper_plugin_info_t* rec)
     plugin_register("timer", (void*)DispatchAppMessages);
 #endif
 
-    commandId = plugin_register("custom_action", (void*)&customAction);
     plugin_register("hookcommand2", (void*)OnAction);
     plugin_register("toggleaction", (void*)ToggleState);
 
@@ -62,7 +72,7 @@ static int Load(reaper_plugin_info_t* rec)
 
 static void Unload()
 {
-    // Nothing was registered if Load() failed.
+    // Nothing was started if Load() stopped early.
     if (!loaded)
         return;
 
