@@ -29,8 +29,9 @@ namespace reajoice
 {
 
 // The HelloWorldDemo from the JUCE examples.
-struct HelloWorldDemo : public juce::Component
+class HelloWorldDemo : public juce::Component
 {
+public:
     HelloWorldDemo();
 
     void paint(juce::Graphics& g);

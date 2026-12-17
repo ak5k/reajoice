@@ -22,7 +22,7 @@ static custom_action_register_t customAction = {
     nullptr,
 };
 
-static bool OnAction(KbdSectionInfo* sec, int command, int val, int valhw, int relmode, HWND hwnd)
+static bool OnAction(KbdSectionInfo*, int command, int, int, int, HWND)
 {
     if (command != commandId)
         return false;
@@ -91,7 +91,7 @@ static void Unload()
 
 extern "C"
 {
-    REAPER_PLUGIN_DLL_EXPORT int REAPER_PLUGIN_ENTRYPOINT(REAPER_PLUGIN_HINSTANCE hInstance, reaper_plugin_info_t* rec)
+    REAPER_PLUGIN_DLL_EXPORT int REAPER_PLUGIN_ENTRYPOINT(REAPER_PLUGIN_HINSTANCE, reaper_plugin_info_t* rec)
     {
         if (rec == nullptr)
         {

@@ -13,8 +13,9 @@ void StartApp();
 // Destroys the main window, then shuts JUCE down. Call once, after StartApp().
 void StopApp();
 
-// Runs pending JUCE messages for about a millisecond. On Windows and macOS,
-// REAPER's own event loop already does this; on Linux, call it from a REAPER timer.
+// Runs pending JUCE messages, blocking for about a millisecond. On Windows and
+// macOS, REAPER's own event loop already does this; on Linux, call it from a
+// REAPER timer.
 void DispatchAppMessages();
 
 // A minimised window counts as not visible, so toggling restores it.

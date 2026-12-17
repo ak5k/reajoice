@@ -8,8 +8,9 @@
 namespace reajoice
 {
 
-struct App
+class App
 {
+public:
     // Declared first, so it is destroyed last: the window must go before JUCE
     // shuts down.
     juce::ScopedJuceInitialiser_GUI juceInitialiser;

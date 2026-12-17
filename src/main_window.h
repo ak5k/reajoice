@@ -5,8 +5,9 @@
 namespace reajoice
 {
 
-struct MainWindow : public juce::DocumentWindow
+class MainWindow : public juce::DocumentWindow
 {
+public:
     // Takes ownership of content.
     MainWindow(juce::String name, juce::Component* content);
 
