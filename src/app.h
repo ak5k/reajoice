@@ -17,6 +17,7 @@ void StopApp();
 // REAPER's own event loop already does this; on Linux, call it from a REAPER timer.
 void DispatchAppMessages();
 
+// A minimised window counts as not visible, so toggling restores it.
 void ToggleMainWindow();
 bool IsMainWindowVisible();
 

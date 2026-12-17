@@ -43,12 +43,20 @@ void DispatchAppMessages()
 
 void ToggleMainWindow()
 {
-    app->mainWindow.setVisible(!app->mainWindow.isVisible());
+    if (IsMainWindowVisible())
+    {
+        app->mainWindow.setVisible(false);
+        return;
+    }
+
+    app->mainWindow.setVisible(true);
+    app->mainWindow.setMinimised(false);
+    app->mainWindow.toFront(true);
 }
 
 bool IsMainWindowVisible()
 {
-    return app->mainWindow.isVisible();
+    return app->mainWindow.isShowing();
 }
 
 } // namespace reajoice
