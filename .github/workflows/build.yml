@@ -75,9 +75,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          if is_draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null) \
-            && [ "$is_draft" != "true" ]; then
-            echo "::error::Release $TAG is already published; not changing it."
+          if result=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>&1); then
+            if [ "$result" != "true" ]; then
+              echo "::error::Release $TAG is already published; not changing it."
+              exit 1
+            fi
+          elif [ "$result" != "release not found" ]; then
+            echo "::error::Could not check release $TAG: $result"
             exit 1
           fi
 
