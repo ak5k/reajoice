@@ -1,5 +1,23 @@
 cmake_minimum_required(VERSION 3.28)
 
+# Set before project(), which would otherwise cache CMake's own default, even
+# when that first configure then fails. WIN32 and APPLE are not defined yet here.
+if(NOT DEFINED CMAKE_INSTALL_PREFIX AND NOT DEFINED ENV{CMAKE_INSTALL_PREFIX})
+    if(CMAKE_HOST_WIN32)
+        set(USER_CONFIG_DIR "$ENV{APPDATA}")
+    elseif(CMAKE_HOST_APPLE)
+        set(USER_CONFIG_DIR "~/Library/Application Support")
+    else()
+        set(USER_CONFIG_DIR "~/.config")
+    endif()
+
+    set(CMAKE_INSTALL_PREFIX
+        "${USER_CONFIG_DIR}/REAPER"
+        CACHE PATH
+        "REAPER resource path to install the extension into"
+    )
+endif()
+
 project(reajoice VERSION 0.3.0)
 
 include(FetchContent)
@@ -35,23 +53,6 @@ FetchContent_Declare(
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(reaper_sdk_source)
-
-if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
-    if(WIN32)
-        set(USER_CONFIG_DIR "$ENV{APPDATA}")
-    elseif(APPLE)
-        set(USER_CONFIG_DIR "~/Library/Application Support")
-    else()
-        set(USER_CONFIG_DIR "~/.config")
-    endif()
-
-    set(CMAKE_INSTALL_PREFIX
-        "${USER_CONFIG_DIR}/REAPER"
-        CACHE PATH
-        "REAPER resource path to install the extension into"
-        FORCE
-    )
-endif()
 
 if(CMAKE_OSX_ARCHITECTURES)
     list(JOIN CMAKE_OSX_ARCHITECTURES "-" ARCH_NAME)
