@@ -22,6 +22,12 @@
             }
         },
         {
+            "name": "windows-arm64ec",
+            "displayName": "Windows ARM64EC (Visual Studio)",
+            "inherits": "windows",
+            "architecture": "ARM64EC"
+        },
+        {
             "name": "macos",
             "displayName": "macOS (Xcode)",
             "inherits": "base",
@@ -54,6 +60,11 @@
         {
             "name": "windows",
             "configurePreset": "windows",
+            "configuration": "Release"
+        },
+        {
+            "name": "windows-arm64ec",
+            "configurePreset": "windows-arm64ec",
             "configuration": "Release"
         },
         {

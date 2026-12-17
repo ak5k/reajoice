@@ -32,6 +32,8 @@ Dependencies are fetched from GitHub with CMake `FetchContent` on first configur
 - WDL and reaper-sdk, at a commit, since they have no releases; to update one, change the commit in its archive URL and its `URL_HASH`
 
 Configure and build with the preset for your platform: `windows` (Visual Studio), `macos` (Xcode) or `linux` (Ninja).
+For REAPER's Windows ARM version, use `windows-arm64ec`: that REAPER is an ARM64EC program, which cannot load plain ARM64 extensions.
+It needs Visual Studio's ARM64EC build tools.
 
 ```sh
 cmake --preset <preset>

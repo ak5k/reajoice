@@ -23,7 +23,7 @@ jobs:
       matrix:
         include:
           - { name: Windows x64, runner: windows-latest, preset: windows, artifact: windows-x64 }
-          - { name: Windows ARM64, runner: windows-11-arm, preset: windows, artifact: windows-arm64 }
+          - { name: Windows ARM64EC, runner: windows-11-arm, preset: windows-arm64ec, artifact: windows-arm64ec }
           - { name: Linux x64, runner: ubuntu-latest, preset: linux, artifact: linux-x64 }
           - { name: Linux ARM64, runner: ubuntu-24.04-arm, preset: linux, artifact: linux-arm64 }
           - { name: macOS ARM64, runner: macos-latest, preset: macos, artifact: macos-arm64 }
