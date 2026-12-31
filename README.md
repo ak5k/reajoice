@@ -26,10 +26,8 @@ To call the REAPER API from the core, link `reaper::sdk` to `reajoice_lib` in `C
 
 ## Build
 
-Dependencies are fetched from GitHub with CMake `FetchContent` on first configure, each pinned in `CMakeLists.txt`:
-
-- JUCE, at a release tag
-- WDL and reaper-sdk, at a commit, since they have no releases; to update one, change the commit in its archive URL and its `URL_HASH`
+Dependencies are fetched from GitHub with CMake `FetchContent`, and every configure updates them to the latest commit of their main branch: JUCE (its `master` branch holds the releases), WDL and reaper-sdk.
+The configure log names the commits.
 
 Configure and build with the preset for your platform: `windows` (Visual Studio), `macos` (Xcode) or `linux` (Ninja).
 For REAPER's Windows ARM version, use `windows-arm64ec`: that REAPER is an ARM64EC program, which cannot load plain ARM64 extensions.
@@ -58,3 +56,5 @@ This copies the extension into the `UserPlugins` folder of REAPER's resource pat
 
 To install elsewhere, such as into a portable REAPER, pass `-DCMAKE_INSTALL_PREFIX=<resource path>` when configuring.
 Restart REAPER to load the extension, then run the "Hello World Demo" action to show or hide its window.
+
+The released Linux builds are made on the latest Ubuntu of GitHub Actions (x86_64) and on Ubuntu 24.04 (aarch64), and need a system about as new; on an older one, build the extension yourself.

@@ -1,0 +1,112 @@
+name: Build Matrix Reusable
+
+on:
+  workflow_call:
+    inputs:
+      checkout_ref:
+        description: Optional git ref to checkout
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-latest
+            arch: x86_64
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            arch: aarch64
+          - name: windows-x64
+            os: windows-latest
+            arch: x64
+            cmake_args: -A x64
+          - name: windows-arm64ec
+            os: windows-11-arm
+            arch: arm64ec
+            cmake_args: -A ARM64EC
+          - name: macos-x86_64
+            os: macos-latest
+            arch: x86_64
+            cmake_args: -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          - name: macos-arm64
+            os: macos-latest
+            arch: arm64
+            cmake_args: -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libjack-jackd2-dev \
+            ladspa-sdk \
+            libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev \
+            libglu1-mesa-dev mesa-common-dev
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.checkout_ref }}
+          # CMake reads the version from the tags.
+          fetch-depth: 0
+
+      - name: Cache CMake deps
+        uses: actions/cache@v6
+        with:
+          path: build/_deps
+          key: ${{ matrix.os }}-${{ matrix.arch }}-${{ hashFiles('CMakeLists.txt', 'cmake/**/*.cmake') }}
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Check that the plugin runs on CPUs without AVX
+        if: matrix.name == 'linux-x86_64'
+        run: |
+          set -euo pipefail
+          # Libraries in JUCE have extra functions for newer CPUs, and call them only there. Their names tell.
+          functions="$(objdump -d --no-show-raw-insn build/reaper_*.so |
+            awk '/^[0-9a-f]+ <.*>:$/ { name = $2 } /:[ \t]+v[a-z]/ && tolower(name) !~ /avx|fma/ { print name }' | sort -u)"
+          if [ -n "$functions" ]; then
+            echo "$functions"
+            echo "::error::The plugin contains AVX instructions, which crash REAPER on older CPUs."
+            exit 1
+          fi
+
+      - name: Check that the plugin runs without the Visual C++ runtime
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          # Imported file names are plain text in a DLL, so this needs no Visual Studio tools.
+          dll_names="$(grep -aohE '[A-Za-z0-9_-]+\.dll' build/Release/reaper_*.dll)"
+          if grep -iE '^(MSVCP|VCRUNTIME|api-ms-win-crt-)' <<< "$dll_names"; then
+            echo "::error::The plugin imports the Visual C++ runtime, which many PCs don't have."
+            exit 1
+          fi
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            build/reaper_*.so
+            build/reaper_*.dylib
+            build/Release/reaper_*.dll
+          if-no-files-found: error

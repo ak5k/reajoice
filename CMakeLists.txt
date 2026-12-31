@@ -18,27 +18,38 @@ if(NOT DEFINED CMAKE_INSTALL_PREFIX AND NOT DEFINED ENV{CMAKE_INSTALL_PREFIX})
     )
 endif()
 
-project(reajoice VERSION 0.3.0)
+find_package(Git REQUIRED)
+execute_process(
+    COMMAND ${GIT_EXECUTABLE} describe --tags --abbrev=0 --match "v[0-9]*"
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    OUTPUT_VARIABLE GIT_VERSION_TAG
+    ERROR_QUIET
+)
+if(GIT_VERSION_TAG MATCHES "^v([0-9]+\\.[0-9]+\\.[0-9]+)")
+    set(GIT_VERSION ${CMAKE_MATCH_1})
+else()
+    # A shallow clone or a source archive has no tags.
+    set(GIT_VERSION 0.0.0)
+endif()
+
+project(reajoice VERSION ${GIT_VERSION})
 
 include(FetchContent)
 
 FetchContent_Declare(
     juce
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-    GIT_TAG 9.0.7
+    GIT_TAG origin/master
     GIT_SHALLOW TRUE
     SYSTEM
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(juce)
 
-# WDL and reaper-sdk have no release tags, so pin a commit. A commit cannot be
-# fetched shallowly with Git, so download that commit's archive instead.
 FetchContent_Declare(
     wdl_source
-    URL https://github.com/justinfrankel/WDL/archive/7e9c721bfc2a0bd0a439f9dac60bdd2c66612b41.tar.gz
-    URL_HASH
-        SHA256=404a2353e29af0e055e80e3e2e2f7966228ef16e1a80f2e6f233f4a746174b8f
+    GIT_REPOSITORY https://github.com/justinfrankel/WDL
+    GIT_TAG origin/main
     SYSTEM
     EXCLUDE_FROM_ALL
 )
@@ -46,13 +57,23 @@ FetchContent_MakeAvailable(wdl_source)
 
 FetchContent_Declare(
     reaper_sdk_source
-    URL https://github.com/justinfrankel/reaper-sdk/archive/61cc0d4ada1e4d8438186ed8ba5e5f9d72b148b9.tar.gz
-    URL_HASH
-        SHA256=fe9083c14f72dcc7eb52eca9d80cdbe83cd067942921203ad71a49c32bda5a25
+    GIT_REPOSITORY https://github.com/justinfrankel/reaper-sdk
+    GIT_TAG origin/main
     SYSTEM
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(reaper_sdk_source)
+
+# The dependencies follow a branch, so the log has to tell what a build contains.
+foreach(dependency juce wdl_source reaper_sdk_source)
+    execute_process(
+        COMMAND ${GIT_EXECUTABLE} log -1 --format=%H
+        WORKING_DIRECTORY ${${dependency}_SOURCE_DIR}
+        OUTPUT_VARIABLE DEPENDENCY_COMMIT
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    message(STATUS "${dependency} commit: ${DEPENDENCY_COMMIT}")
+endforeach()
 
 if(CMAKE_OSX_ARCHITECTURES)
     list(JOIN CMAKE_OSX_ARCHITECTURES "-" ARCH_NAME)
@@ -83,6 +104,9 @@ if(NOT WIN32)
         -fsigned-char
         -fstack-protector-strong
         -fdiagnostics-color
+        # Compilers from Ubuntu's amd64v3 packages, as on GitHub's runners,
+        # target CPUs with AVX2 by default. REAPER also runs on older CPUs.
+        $<$<AND:$<PLATFORM_ID:Linux>,$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},x86_64>>:-march=x86-64>
     )
 endif()
 
