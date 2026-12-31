@@ -198,14 +198,17 @@ TEST_F(PluginTest, ActionShowsAndHidesTheWindowAndRefreshesTheToolbar)
     ASSERT_NE(runAction, nullptr);
     ASSERT_NE(getState, nullptr);
 
-    EXPECT_FALSE(runAction(nullptr, COMMAND_ID + 1, 0, 0, 0, nullptr));
+    EXPECT_FALSE(runAction(nullptr, COMMAND_ID + 1, 127, 0, 0, nullptr));
     EXPECT_EQ(getState(COMMAND_ID + 1), -1);
     EXPECT_EQ(getState(COMMAND_ID), 0);
-    EXPECT_TRUE(runAction(nullptr, COMMAND_ID, 0, 0, 0, nullptr));
+    EXPECT_TRUE(runAction(nullptr, COMMAND_ID, 127, 0, 0, nullptr));
     EXPECT_EQ(getState(COMMAND_ID), 1);
     EXPECT_GE(toolbarRefreshCount, 1);
-    toolbarRefreshCount = 0;
+    // REAPER runs the action again with 0 when a MIDI button is released.
     EXPECT_TRUE(runAction(nullptr, COMMAND_ID, 0, 0, 0, nullptr));
+    EXPECT_EQ(getState(COMMAND_ID), 1);
+    toolbarRefreshCount = 0;
+    EXPECT_TRUE(runAction(nullptr, COMMAND_ID, 127, 0, 0, nullptr));
     EXPECT_EQ(getState(COMMAND_ID), 0);
     EXPECT_GE(toolbarRefreshCount, 1);
     unload();

@@ -23,11 +23,17 @@ static custom_action_register_t customAction = {
     nullptr,
 };
 
-static bool OnAction(KbdSectionInfo*, int command, int, int, int, HWND)
+static bool OnAction(KbdSectionInfo*, int command, int value, int, int, HWND)
 {
     if (command != commandId)
     {
         return false;
+    }
+
+    // REAPER runs the action again with 0 when a MIDI button is released.
+    if (value == 0)
+    {
+        return true;
     }
 
     ToggleMainWindow();
