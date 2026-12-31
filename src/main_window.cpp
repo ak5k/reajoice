@@ -8,8 +8,8 @@ MainWindow::MainWindow(juce::String name, juce::Component* content, void (*onCha
           name,
           juce::Desktop::getInstance().getDefaultLookAndFeel().findColour(juce::ResizableWindow::backgroundColourId),
           juce::DocumentWindow::allButtons
-      ),
-      onChange(onChange)
+      )
+    , onChange(onChange)
 {
     setUsingNativeTitleBar(true);
     setContentOwned(content, true);
@@ -27,7 +27,9 @@ MainWindow::MainWindow(juce::String name, juce::Component* content, void (*onCha
         [window]()
         {
             if (window == nullptr)
+            {
                 return;
+            }
 
             window->setVisible(true);
             window->toFront(false);

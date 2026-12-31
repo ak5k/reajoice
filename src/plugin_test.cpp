@@ -29,7 +29,9 @@ static int FakeRegister(const char* type, void* pointer)
 {
     bool isAction = !strcmp(type, "custom_action");
     if (isAction && isActionIdTaken)
+    {
         return 0;
+    }
     if (type[0] != '-')
     {
         registrations.push_back({type, pointer});
@@ -61,21 +63,33 @@ static void FakeRefreshToolbar2(int, int command)
 static void* FakeGetFunction(const char* name)
 {
     if (missingFunction == name)
+    {
         return nullptr;
+    }
     if (!strcmp(name, "plugin_register"))
+    {
         return (void*)FakeRegister;
+    }
     if (!strcmp(name, "ShowConsoleMsg"))
+    {
         return (void*)FakeShowConsoleMsg;
+    }
     if (!strcmp(name, "RefreshToolbar2"))
+    {
         return (void*)FakeRefreshToolbar2;
+    }
     return nullptr;
 }
 
 static void* FindRegistration(const char* type)
 {
     for (const std::pair<std::string, void*>& registration : registrations)
+    {
         if (registration.first == type)
+        {
             return registration.second;
+        }
+    }
     return nullptr;
 }
 
@@ -145,7 +159,9 @@ TEST_F(PluginTest, ActionShowsAndHidesTheWindowAndRefreshesTheToolbar)
 {
 #ifdef __linux__
     if (!getenv("DISPLAY"))
+    {
         GTEST_SKIP() << "The window needs an X server.";
+    }
 #endif
     ASSERT_EQ(load(REAPER_PLUGIN_VERSION), 1);
     ActionHook runAction = (ActionHook)FindRegistration("hookcommand2");

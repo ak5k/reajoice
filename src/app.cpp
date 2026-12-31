@@ -21,7 +21,8 @@ namespace reajoice
 class App
 {
 public:
-    explicit App(void (*onWindowChange)()) : mainWindow("Hello World Demo", new HelloWorldDemo(), onWindowChange)
+    explicit App(void (*onWindowChange)())
+        : mainWindow("Hello World Demo", new HelloWorldDemo(), onWindowChange)
     {
     }
 
@@ -56,8 +57,12 @@ void DispatchAppMessages()
 #if JUCE_LINUX || JUCE_BSD
     // The limit keeps REAPER responsive when messages create new ones.
     for (int i = 0; i < 100; i++)
+    {
         if (!juce::detail::dispatchNextMessageOnSystemQueue(true))
+        {
             break;
+        }
+    }
 #endif
 }
 

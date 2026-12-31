@@ -26,7 +26,9 @@ static custom_action_register_t customAction = {
 static bool OnAction(KbdSectionInfo*, int command, int, int, int, HWND)
 {
     if (command != commandId)
+    {
         return false;
+    }
 
     ToggleMainWindow();
 
@@ -37,7 +39,9 @@ static bool OnAction(KbdSectionInfo*, int command, int, int, int, HWND)
 static int ToggleState(int command)
 {
     if (command != commandId)
+    {
         return -1;
+    }
 
     return IsMainWindowVisible();
 }
@@ -54,12 +58,16 @@ static int Load(reaper_plugin_info_t* rec)
     // REAPER 7.86 unload it and later crash on quit, when it calls the unloaded
     // entry point.
     if (rec->caller_version != REAPER_PLUGIN_VERSION)
+    {
         return 1;
+    }
 
     if (REAPERAPI_LoadAPI(rec->GetFunc) != 0)
     {
         if (ShowConsoleMsg)
+        {
             ShowConsoleMsg("Hello World Demo did not start: this version of REAPER lacks a function that it needs.\n");
+        }
         return 1;
     }
 
@@ -89,7 +97,9 @@ static void Unload()
 {
     // Nothing was started if Load() stopped early.
     if (!loaded)
+    {
         return;
+    }
 
 #ifdef __linux__
     plugin_register("-timer", (void*)DispatchAppMessages);
@@ -106,14 +116,14 @@ static void Unload()
 
 extern "C"
 {
-    REAPER_PLUGIN_DLL_EXPORT int REAPER_PLUGIN_ENTRYPOINT(REAPER_PLUGIN_HINSTANCE, reaper_plugin_info_t* rec)
+REAPER_PLUGIN_DLL_EXPORT int REAPER_PLUGIN_ENTRYPOINT(REAPER_PLUGIN_HINSTANCE, reaper_plugin_info_t* rec)
+{
+    if (rec == nullptr)
     {
-        if (rec == nullptr)
-        {
-            reajoice::Unload();
-            return 0;
-        }
-
-        return reajoice::Load(rec);
+        reajoice::Unload();
+        return 0;
     }
+
+    return reajoice::Load(rec);
+}
 }

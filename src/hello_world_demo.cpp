@@ -45,7 +45,9 @@ HelloWorldDemo::HelloWorldDemo()
         // This is just an example of how to handle a button click
         // This doesn't quit the application, but hides the top-level component
         if (auto* topLevel = this->getTopLevelComponent())
+        {
             topLevel->setVisible(false);
+        }
     };
 
     setSize(600, 300);
