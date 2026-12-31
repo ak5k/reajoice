@@ -24,7 +24,14 @@ Every source in `src/` except `main.cpp` builds into the core, which does not se
 To call the REAPER API from the core, link `reaper::sdk` to `reajoice_lib` in `CMakeLists.txt`, and add a `REAPERAPI_WANT_<function>` line for each function to `main.cpp`, which defines the function pointers; to add another REAPER-facing source to the extension instead, add it to `reaper_reajoice` and remove it from the core's sources there, as is done for `main.cpp`.
 `reaper::sdk` (in `cmake/reaper_sdk.cmake`) brings the REAPER SDK headers, WDL and, on macOS and Linux, SWELL, which the SDK headers need there.
 
+## Start your own extension
+
+Change the name in `project(...)` in `CMakeLists.txt`, the action id and name in `src/main.cpp`, and the namespace.
+REAPER needs a unique action id: the second extension with the same one stays idle.
+
 ## Build
+
+You need CMake 3.28 or later, Git and a C++ compiler, and on Linux also Ninja and [JUCE's packages](https://github.com/juce-framework/JUCE/blob/master/docs/Linux%20Dependencies.md).
 
 Dependencies are fetched from GitHub with CMake `FetchContent`, and every configure updates them to the latest commit of their main branch: JUCE (its `master` branch holds the releases), WDL and reaper-sdk.
 The configure log names the commits.
@@ -55,6 +62,12 @@ This copies the extension into the `UserPlugins` folder of REAPER's resource pat
 - Linux: `~/.config/REAPER`
 
 To install elsewhere, such as into a portable REAPER, pass `-DCMAKE_INSTALL_PREFIX=<resource path>` when configuring.
-Restart REAPER to load the extension, then run the "Hello World Demo" action to show or hide its window.
+Restart REAPER to load the extension. Its window opens after a second; the "Hello World Demo" action hides and shows it.
 
 The released Linux builds are made on the latest Ubuntu of GitHub Actions (x86_64) and on Ubuntu 24.04 (aarch64), and need a system about as new; on an older one, build the extension yourself.
+
+## Test and release
+
+`ctest --test-dir build/<preset> -C Release` loads the built extension into a small stand-in for REAPER.
+
+To release, run the Release workflow on GitHub: it takes the version from the commit messages and creates a draft with the files.
