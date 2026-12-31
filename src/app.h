@@ -9,9 +9,11 @@ namespace reajoice
 
 // Starts JUCE and creates the main window. Call once, before anything else here.
 // Calls onWindowChange whenever IsMainWindowVisible() may have changed.
-void StartApp(void (*onWindowChange)());
+// Returns false, with nothing started, on Linux without X11, which JUCE needs.
+bool StartApp(void (*onWindowChange)());
 
-// Destroys the main window, then shuts JUCE down. Call once, after StartApp().
+// Destroys the main window, then shuts JUCE down. Call once, after
+// StartApp() returned true.
 void StopApp();
 
 // Runs pending JUCE messages. On Windows and macOS, REAPER's own event loop

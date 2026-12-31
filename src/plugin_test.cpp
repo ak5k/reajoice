@@ -4,6 +4,7 @@
 
 #include <reaper_plugin.h>
 
+#include <stdlib.h>
 #include <string.h>
 #include <string>
 #include <utility>
@@ -154,6 +155,30 @@ TEST_F(PluginTest, StaysIdleAndSaysSoWhenReaperLacksAFunction)
     EXPECT_NE(console, "");
     unload();
 }
+
+#ifdef __linux__
+TEST_F(PluginTest, StaysIdleAndSaysSoWithoutX11)
+{
+    const char* display = getenv("DISPLAY");
+    std::string originalDisplay = display ? display : "";
+    // Only a local socket: libX11 also tries TCP for a plain ":9999", which can hang.
+    setenv("DISPLAY", "unix/x:9999", 1);
+
+    EXPECT_EQ(load(REAPER_PLUGIN_VERSION), 1);
+    EXPECT_TRUE(registrations.empty());
+    EXPECT_NE(console, "");
+    unload();
+
+    if (display)
+    {
+        setenv("DISPLAY", originalDisplay.c_str(), 1);
+    }
+    else
+    {
+        unsetenv("DISPLAY");
+    }
+}
+#endif
 
 TEST_F(PluginTest, ActionShowsAndHidesTheWindowAndRefreshesTheToolbar)
 {

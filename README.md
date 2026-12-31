@@ -63,6 +63,7 @@ This copies the extension into the `UserPlugins` folder of REAPER's resource pat
 
 To install elsewhere, such as into a portable REAPER, pass `-DCMAKE_INSTALL_PREFIX=<resource path>` when configuring.
 Restart REAPER to load the extension. Its window opens after a second; the "Hello World Demo" action hides and shows it.
+On Linux it needs X11, or Xwayland on a Wayland desktop; without either, the extension stays idle and says so in REAPER's console.
 
 The released Linux builds are made on the latest Ubuntu of GitHub Actions (x86_64) and on Ubuntu 24.04 (aarch64), and need a system about as new; on an older one, build the extension yourself.
 

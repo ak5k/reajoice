@@ -79,7 +79,15 @@ static int Load(reaper_plugin_info_t* rec)
         return 1;
     }
 
-    StartApp(RefreshToolbar);
+    if (!StartApp(RefreshToolbar))
+    {
+        plugin_register("-custom_action", (void*)&customAction);
+        ShowConsoleMsg(
+            "Hello World Demo did not start: it needs X11, which is not available. "
+            "On Wayland, install Xwayland and restart REAPER.\n"
+        );
+        return 1;
+    }
 
 #ifdef __linux__
     // JUCE on Linux runs its own event loop, which REAPER does not drive.

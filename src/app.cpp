@@ -39,10 +39,21 @@ public:
 // object would instead run JUCE teardown from the library unload handler.
 static App* app = nullptr;
 
-void StartApp(void (*onWindowChange)())
+bool StartApp(void (*onWindowChange)())
 {
     jassert(app == nullptr);
+
+#if JUCE_LINUX || JUCE_BSD
+    // JUCE crashes when it creates a window without X11.
+    juce::ScopedJuceInitialiser_GUI juceInitialiser;
+    if (juce::Desktop::getInstance().getDisplays().displays.isEmpty())
+    {
+        return false;
+    }
+#endif
+
     app = new App(onWindowChange);
+    return true;
 }
 
 void StopApp()
