@@ -20,7 +20,8 @@ endif()
 
 find_package(Git REQUIRED)
 execute_process(
-    COMMAND ${GIT_EXECUTABLE} describe --tags --abbrev=0 --match "v[0-9]*"
+    COMMAND
+        ${GIT_EXECUTABLE} describe --tags --abbrev=0 --match "v[0-9]*"
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     OUTPUT_VARIABLE GIT_VERSION_TAG
     ERROR_QUIET
@@ -67,7 +68,8 @@ FetchContent_MakeAvailable(reaper_sdk_source)
 # The dependencies follow a branch, so the log has to tell what a build contains.
 foreach(dependency juce wdl_source reaper_sdk_source)
     execute_process(
-        COMMAND ${GIT_EXECUTABLE} log -1 --format=%H
+        COMMAND
+            ${GIT_EXECUTABLE} log -1 --format=%H
         WORKING_DIRECTORY ${${dependency}_SOURCE_DIR}
         OUTPUT_VARIABLE DEPENDENCY_COMMIT
         OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -76,7 +78,11 @@ foreach(dependency juce wdl_source reaper_sdk_source)
 endforeach()
 
 if(CMAKE_OSX_ARCHITECTURES)
-    list(JOIN CMAKE_OSX_ARCHITECTURES "-" ARCH_NAME)
+    list(
+        JOIN CMAKE_OSX_ARCHITECTURES
+        "-"
+        ARCH_NAME
+    )
 elseif(MSVC_CXX_ARCHITECTURE_ID)
     set(ARCH_NAME ${MSVC_CXX_ARCHITECTURE_ID})
 else()
@@ -164,9 +170,11 @@ install(
         reaper_${PROJECT_NAME}
     COMPONENT reajoice
     RUNTIME
-        DESTINATION "${REAPER_USER_PLUGINS}" # Windows .dll
+        DESTINATION
+            "${REAPER_USER_PLUGINS}" # Windows .dll
     LIBRARY
-        DESTINATION "${REAPER_USER_PLUGINS}" # Linux .so/macOS .dylib
+        DESTINATION
+            "${REAPER_USER_PLUGINS}" # Linux .so/macOS .dylib
 )
 
 include(CTest)
@@ -185,13 +193,13 @@ if(BUILD_TESTING)
     # The tests load the built extension, so they don't link it.
     add_executable(${PROJECT_NAME}_tests "${PROJECT_SOURCE_DIR}/src/plugin_test.cpp")
     add_dependencies(${PROJECT_NAME}_tests reaper_${PROJECT_NAME})
-    target_compile_definitions(
-        ${PROJECT_NAME}_tests
-        PRIVATE PLUGIN_PATH="$<TARGET_FILE:reaper_${PROJECT_NAME}>"
-    )
+    target_compile_definitions(${PROJECT_NAME}_tests PRIVATE PLUGIN_PATH="$<TARGET_FILE:reaper_${PROJECT_NAME}>")
     target_link_libraries(
         ${PROJECT_NAME}_tests
-        PRIVATE reaper::sdk GTest::gtest_main ${CMAKE_DL_LIBS}
+        PRIVATE
+            reaper::sdk
+            GTest::gtest_main
+            ${CMAKE_DL_LIBS}
     )
     include(GoogleTest)
     gtest_discover_tests(${PROJECT_NAME}_tests DISCOVERY_MODE PRE_TEST)
