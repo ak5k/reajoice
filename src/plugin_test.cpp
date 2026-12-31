@@ -116,9 +116,9 @@ protected:
     EntryPoint entryPoint = nullptr;
 };
 
-TEST_F(PluginTest, RefusesAnIncompatibleHost)
+TEST_F(PluginTest, StaysIdleInAnIncompatibleHost)
 {
-    EXPECT_EQ(load(REAPER_PLUGIN_VERSION + 1), 0);
+    EXPECT_EQ(load(REAPER_PLUGIN_VERSION + 1), 1);
     EXPECT_TRUE(registrations.empty());
     unload();
 }

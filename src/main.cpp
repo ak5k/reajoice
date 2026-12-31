@@ -50,12 +50,12 @@ static void RefreshToolbar()
 
 static int Load(reaper_plugin_info_t* rec)
 {
+    // When it can't start, the extension stays loaded but idle: returning 0 makes
+    // REAPER 7.86 unload it and later crash on quit, when it calls the unloaded
+    // entry point.
     if (rec->caller_version != REAPER_PLUGIN_VERSION)
-        return 0;
+        return 1;
 
-    // When something is missing below, stay loaded but idle: returning 0 makes
-    // REAPER 7.86 unload the extension and later crash on quit, when it calls the
-    // unloaded entry point.
     if (REAPERAPI_LoadAPI(rec->GetFunc) != 0)
     {
         if (ShowConsoleMsg)
