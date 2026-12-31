@@ -5,18 +5,32 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#if JUCE_LINUX || JUCE_BSD
+// Runs one message, and returns false when none is pending. It is internal to
+// JUCE, whose plugin clients use it in the same way. The public
+// MessageManager::runDispatchLoopUntil() sleeps when there is nothing to do.
+namespace juce::detail
+{
+bool dispatchNextMessageOnSystemQueue(bool returnIfNoPendingMessages);
+}
+#endif
+
 namespace reajoice
 {
 
 class App
 {
 public:
+    explicit App(void (*onWindowChange)()) : mainWindow("Hello World Demo", new HelloWorldDemo(), onWindowChange)
+    {
+    }
+
     // Declared first, so it is destroyed last: the window must go before JUCE
     // shuts down.
     juce::ScopedJuceInitialiser_GUI juceInitialiser;
 
     // The window takes ownership of its content component.
-    MainWindow mainWindow{"Hello World Demo", new HelloWorldDemo()};
+    MainWindow mainWindow;
 };
 
 // Owned through a raw pointer on purpose: REAPER calls the entry point with
@@ -24,10 +38,10 @@ public:
 // object would instead run JUCE teardown from the library unload handler.
 static App* app = nullptr;
 
-void StartApp()
+void StartApp(void (*onWindowChange)())
 {
     jassert(app == nullptr);
-    app = new App();
+    app = new App(onWindowChange);
 }
 
 void StopApp()
@@ -39,7 +53,12 @@ void StopApp()
 
 void DispatchAppMessages()
 {
-    juce::MessageManager::getInstanceWithoutCreating()->runDispatchLoopUntil(1);
+#if JUCE_LINUX || JUCE_BSD
+    // The limit keeps REAPER responsive when messages create new ones.
+    for (int i = 0; i < 100; i++)
+        if (!juce::detail::dispatchNextMessageOnSystemQueue(true))
+            break;
+#endif
 }
 
 void ToggleMainWindow()

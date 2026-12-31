@@ -3,6 +3,7 @@
 
 #define REAPERAPI_IMPLEMENT
 #define REAPERAPI_MINIMAL
+#define REAPERAPI_WANT_RefreshToolbar2
 #define REAPERAPI_WANT_ShowConsoleMsg
 #define REAPERAPI_WANT_plugin_register
 #include <reaper_plugin_functions.h>
@@ -41,14 +42,28 @@ static int ToggleState(int command)
     return IsMainWindowVisible();
 }
 
+// The user can also close or minimise the window without the action.
+static void RefreshToolbar()
+{
+    RefreshToolbar2(0, commandId);
+}
+
 static int Load(reaper_plugin_info_t* rec)
 {
-    if (rec->caller_version != REAPER_PLUGIN_VERSION || REAPERAPI_LoadAPI(rec->GetFunc) != 0)
+    if (rec->caller_version != REAPER_PLUGIN_VERSION)
         return 0;
 
-    // Fails if another extension already uses the same action id. Stay loaded but
-    // idle then: returning 0 makes REAPER 7.86 unload the extension and later
-    // crash on quit, when it calls the unloaded entry point.
+    // When something is missing below, stay loaded but idle: returning 0 makes
+    // REAPER 7.86 unload the extension and later crash on quit, when it calls the
+    // unloaded entry point.
+    if (REAPERAPI_LoadAPI(rec->GetFunc) != 0)
+    {
+        if (ShowConsoleMsg)
+            ShowConsoleMsg("Hello World Demo did not start: this version of REAPER lacks a function that it needs.\n");
+        return 1;
+    }
+
+    // Fails if another extension already uses the same action id.
     commandId = plugin_register("custom_action", (void*)&customAction);
     if (commandId == 0)
     {
@@ -56,7 +71,7 @@ static int Load(reaper_plugin_info_t* rec)
         return 1;
     }
 
-    StartApp();
+    StartApp(RefreshToolbar);
 
 #ifdef __linux__
     // JUCE on Linux runs its own event loop, which REAPER does not drive.

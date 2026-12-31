@@ -77,6 +77,11 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
+      - name: Test
+        # The Intel Mac build doesn't run on an ARM runner without Rosetta.
+        if: matrix.name != 'macos-x86_64'
+        run: ctest --test-dir build -C Release --output-on-failure
+
       - name: Check that the plugin runs on CPUs without AVX
         if: matrix.name == 'linux-x86_64'
         run: |

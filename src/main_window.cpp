@@ -3,12 +3,13 @@
 namespace reajoice
 {
 
-MainWindow::MainWindow(juce::String name, juce::Component* content)
+MainWindow::MainWindow(juce::String name, juce::Component* content, void (*onChange)())
     : DocumentWindow(
           name,
           juce::Desktop::getInstance().getDefaultLookAndFeel().findColour(juce::ResizableWindow::backgroundColourId),
           juce::DocumentWindow::allButtons
-      )
+      ),
+      onChange(onChange)
 {
     setUsingNativeTitleBar(true);
     setContentOwned(content, true);
@@ -39,6 +40,18 @@ MainWindow::MainWindow(juce::String name, juce::Component* content)
 void MainWindow::closeButtonPressed()
 {
     setVisible(false);
+}
+
+void MainWindow::visibilityChanged()
+{
+    DocumentWindow::visibilityChanged();
+    onChange();
+}
+
+void MainWindow::minimisationStateChanged(bool isNowMinimised)
+{
+    DocumentWindow::minimisationStateChanged(isNowMinimised);
+    onChange();
 }
 
 } // namespace reajoice

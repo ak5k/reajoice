@@ -138,8 +138,6 @@ target_compile_definitions(
     PRIVATE
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
-        # Lets the Linux message pump call MessageManager::runDispatchLoopUntil().
-        JUCE_MODAL_LOOPS_PERMITTED=1
 )
 
 # Final target: the extension REAPER loads. Only the entry point, which talks
@@ -170,3 +168,31 @@ install(
     LIBRARY
         DESTINATION "${REAPER_USER_PLUGINS}" # Linux .so/macOS .dylib
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    FetchContent_Declare(
+        googletest
+        GIT_REPOSITORY https://github.com/google/googletest
+        GIT_TAG origin/main
+        GIT_SHALLOW TRUE
+        SYSTEM
+        EXCLUDE_FROM_ALL
+    )
+    set(INSTALL_GTEST OFF)
+    FetchContent_MakeAvailable(googletest)
+
+    # The tests load the built extension, so they don't link it.
+    add_executable(${PROJECT_NAME}_tests "${PROJECT_SOURCE_DIR}/src/plugin_test.cpp")
+    add_dependencies(${PROJECT_NAME}_tests reaper_${PROJECT_NAME})
+    target_compile_definitions(
+        ${PROJECT_NAME}_tests
+        PRIVATE PLUGIN_PATH="$<TARGET_FILE:reaper_${PROJECT_NAME}>"
+    )
+    target_link_libraries(
+        ${PROJECT_NAME}_tests
+        PRIVATE reaper::sdk GTest::gtest_main ${CMAKE_DL_LIBS}
+    )
+    include(GoogleTest)
+    gtest_discover_tests(${PROJECT_NAME}_tests DISCOVERY_MODE PRE_TEST)
+endif()

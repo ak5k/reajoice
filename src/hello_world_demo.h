@@ -34,8 +34,8 @@ class HelloWorldDemo : public juce::Component
 public:
     HelloWorldDemo();
 
-    void paint(juce::Graphics& g);
-    void resized();
+    void paint(juce::Graphics& g) override;
+    void resized() override;
 
 private:
     juce::Label helloWorldLabel{{}, TRANS("Hello World!")};
