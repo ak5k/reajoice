@@ -51,6 +51,48 @@
                 "lhs": "${hostSystemName}",
                 "rhs": "Linux"
             }
+        },
+        {
+            "name": "sanitizer",
+            "hidden": true,
+            "inherits": "base",
+            "generator": "Ninja",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_C_FLAGS_DEBUG": "-O1 -g -fno-omit-frame-pointer",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O1 -g -fno-omit-frame-pointer"
+            }
+        },
+        {
+            "name": "asan",
+            "inherits": "sanitizer",
+            "cacheVariables": {
+                "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=all",
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=all"
+            }
+        },
+        {
+            "name": "tsan",
+            "inherits": "sanitizer",
+            "cacheVariables": {
+                "CMAKE_C_FLAGS": "-fsanitize=thread",
+                "CMAKE_CXX_FLAGS": "-fsanitize=thread"
+            }
+        },
+        {
+            "name": "rtsan",
+            "inherits": "sanitizer",
+            "cacheVariables": {
+                "CMAKE_C_FLAGS": "-fsanitize=realtime",
+                "CMAKE_CXX_FLAGS": "-fsanitize=realtime"
+            }
         }
     ],
     "buildPresets": [
@@ -73,6 +115,50 @@
             "name": "linux",
             "configurePreset": "linux",
             "configuration": "Release"
+        },
+        {
+            "name": "asan",
+            "configurePreset": "asan"
+        },
+        {
+            "name": "tsan",
+            "configurePreset": "tsan"
+        },
+        {
+            "name": "rtsan",
+            "configurePreset": "rtsan"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "asan",
+            "configurePreset": "asan",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
+        },
+        {
+            "name": "tsan",
+            "configurePreset": "tsan",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
+        },
+        {
+            "name": "rtsan",
+            "configurePreset": "rtsan",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
         }
     ]
 }

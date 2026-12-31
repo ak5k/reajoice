@@ -137,7 +137,8 @@ target_link_libraries(
     ${PROJECT_NAME}_lib
     PRIVATE
         juce::juce_audio_utils
-        juce::juce_recommended_config_flags
+        # Its -O0 for Debug would override the -O1 of the sanitizer presets.
+        $<$<OR:$<CXX_COMPILER_ID:MSVC>,$<NOT:$<CONFIG:Debug>>>:juce::juce_recommended_config_flags>
 )
 target_compile_definitions(
     ${PROJECT_NAME}_lib

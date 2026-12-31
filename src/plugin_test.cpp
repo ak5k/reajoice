@@ -109,6 +109,10 @@ protected:
         ASSERT_NE(library, nullptr) << GetLastError();
         entryPoint = (EntryPoint)(void*)GetProcAddress(library, "ReaperPluginEntry");
 #else
+#ifdef __linux__
+        // REAPER keeps libX11 loaded. If only JUCE loads it, its caches look like leaks after JUCE unloads it.
+        dlopen("libX11.so.6", RTLD_NOW);
+#endif
         void* library = dlopen(PLUGIN_PATH, RTLD_NOW | RTLD_LOCAL);
         ASSERT_NE(library, nullptr) << dlerror();
         entryPoint = (EntryPoint)dlsym(library, "ReaperPluginEntry");

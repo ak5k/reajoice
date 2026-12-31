@@ -11,3 +11,45 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/build-matrix.yml
+
+  test-linux:
+    name: test-${{ matrix.preset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [asan, tsan]
+        os: [ubuntu-latest]
+        include:
+          # The realtime sanitizer needs Clang 20 or later.
+          - preset: rtsan
+            os: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Cache CMake deps
+        uses: actions/cache@v6
+        with:
+          path: build/${{ matrix.preset }}/_deps
+          key: test-${{ matrix.preset }}-${{ hashFiles('CMakeLists.txt', 'cmake/**/*.cmake') }}
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build clang xvfb \
+            libasound2-dev libjack-jackd2-dev \
+            ladspa-sdk \
+            libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev \
+            libglu1-mesa-dev mesa-common-dev
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Test
+        run: xvfb-run -a ctest --preset ${{ matrix.preset }}
