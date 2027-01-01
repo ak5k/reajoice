@@ -78,11 +78,7 @@ foreach(dependency juce wdl_source reaper_sdk_source)
 endforeach()
 
 if(CMAKE_OSX_ARCHITECTURES)
-    list(
-        JOIN CMAKE_OSX_ARCHITECTURES
-        "-"
-        ARCH_NAME
-    )
+    list(JOIN CMAKE_OSX_ARCHITECTURES "-" ARCH_NAME)
 elseif(MSVC_CXX_ARCHITECTURE_ID)
     set(ARCH_NAME ${MSVC_CXX_ARCHITECTURE_ID})
 else()
@@ -176,11 +172,11 @@ list(FILTER _reaper_api_users EXCLUDE REGEX "_test\\.cpp$")
 set(_reaper_sdk_header "${reaper_sdk_source_SOURCE_DIR}/sdk/reaper_plugin_functions.h")
 set(_reaper_api_wants "${PROJECT_BINARY_DIR}/generated/reaper_api_wants.h")
 add_custom_command(
-    OUTPUT "${_reaper_api_wants}"
+    OUTPUT
+        "${_reaper_api_wants}"
     COMMAND
-        ${CMAKE_COMMAND} "-DSDK_HEADER=${_reaper_sdk_header}"
-        "-DSOURCES=${_reaper_api_users}" "-DOUTPUT=${_reaper_api_wants}" -P
-        "${PROJECT_SOURCE_DIR}/cmake/reaper-api-wants.cmake"
+        ${CMAKE_COMMAND} "-DSDK_HEADER=${_reaper_sdk_header}" "-DSOURCES=${_reaper_api_users}"
+        "-DOUTPUT=${_reaper_api_wants}" -P "${PROJECT_SOURCE_DIR}/cmake/reaper-api-wants.cmake"
     DEPENDS
         ${_reaper_api_users}
         "${_reaper_sdk_header}"
@@ -197,11 +193,9 @@ install(
         reaper_${PROJECT_NAME}
     COMPONENT reajoice
     RUNTIME
-        DESTINATION
-            "${REAPER_USER_PLUGINS}" # Windows .dll
+        DESTINATION "${REAPER_USER_PLUGINS}" # Windows .dll
     LIBRARY
-        DESTINATION
-            "${REAPER_USER_PLUGINS}" # Linux .so/macOS .dylib
+        DESTINATION "${REAPER_USER_PLUGINS}" # Linux .so/macOS .dylib
 )
 
 include(CTest)
