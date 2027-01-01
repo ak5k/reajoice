@@ -1,11 +1,10 @@
 // The REAPER side of the extension: the entry point REAPER calls, and the
 // actions it registers. The JUCE side lives behind app.h.
 
-#define REAPERAPI_IMPLEMENT
+// The build generates this list of the REAPER API functions that the sources use.
+#include "reaper_api_wants.h"
 #define REAPERAPI_MINIMAL
-#define REAPERAPI_WANT_RefreshToolbar2
-#define REAPERAPI_WANT_ShowConsoleMsg
-#define REAPERAPI_WANT_plugin_register
+#define REAPERAPI_IMPLEMENT
 #include <reaper_plugin_functions.h>
 
 #include "app.h"
@@ -53,7 +52,7 @@ static int ToggleState(int command)
 }
 
 // The user can also close or minimise the window without the action.
-static void RefreshToolbar()
+static void RefreshToolbarButton()
 {
     RefreshToolbar2(0, commandId);
 }
@@ -85,7 +84,7 @@ static int Load(reaper_plugin_info_t* rec)
         return 1;
     }
 
-    if (!StartApp(RefreshToolbar))
+    if (!StartApp(RefreshToolbarButton))
     {
         plugin_register("-custom_action", (void*)&customAction);
         ShowConsoleMsg(

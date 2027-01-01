@@ -165,6 +165,32 @@ target_link_libraries(
         reaper::sdk
 )
 
+# main.cpp imports the REAPER API functions that the sources use.
+file(
+    GLOB_RECURSE _reaper_api_users
+    CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/*.h"
+)
+list(FILTER _reaper_api_users EXCLUDE REGEX "_test\\.cpp$")
+set(_reaper_sdk_header "${reaper_sdk_source_SOURCE_DIR}/sdk/reaper_plugin_functions.h")
+set(_reaper_api_wants "${PROJECT_BINARY_DIR}/generated/reaper_api_wants.h")
+add_custom_command(
+    OUTPUT "${_reaper_api_wants}"
+    COMMAND
+        ${CMAKE_COMMAND} "-DSDK_HEADER=${_reaper_sdk_header}"
+        "-DSOURCES=${_reaper_api_users}" "-DOUTPUT=${_reaper_api_wants}" -P
+        "${PROJECT_SOURCE_DIR}/cmake/reaper-api-wants.cmake"
+    DEPENDS
+        ${_reaper_api_users}
+        "${_reaper_sdk_header}"
+        "${PROJECT_SOURCE_DIR}/cmake/reaper-api-wants.cmake"
+    COMMENT "Finding the REAPER API functions in use..."
+    VERBATIM
+)
+target_sources(reaper_${PROJECT_NAME} PRIVATE "${_reaper_api_wants}")
+target_include_directories(reaper_${PROJECT_NAME} PRIVATE "${PROJECT_BINARY_DIR}/generated")
+
 set(REAPER_USER_PLUGINS "UserPlugins")
 install(
     TARGETS
