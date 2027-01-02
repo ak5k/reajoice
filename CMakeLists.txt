@@ -1,4 +1,8 @@
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.2)
+
+# The new policy fetches the dependencies only once per build directory. The old
+# one updates them to the latest upstream commit at every configure.
+cmake_policy(SET CMP0168 OLD)
 
 # Set before project(), which would otherwise cache CMake's own default, even
 # when that first configure then fails. WIN32 and APPLE are not defined yet here.
@@ -18,22 +22,9 @@ if(NOT DEFINED CMAKE_INSTALL_PREFIX AND NOT DEFINED ENV{CMAKE_INSTALL_PREFIX})
     )
 endif()
 
-find_package(Git REQUIRED)
-execute_process(
-    COMMAND
-        ${GIT_EXECUTABLE} describe --tags --abbrev=0 --match "v[0-9]*"
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_VERSION_TAG
-    ERROR_QUIET
-)
-if(GIT_VERSION_TAG MATCHES "^v([0-9]+\\.[0-9]+\\.[0-9]+)")
-    set(GIT_VERSION ${CMAKE_MATCH_1})
-else()
-    # A shallow clone or a source archive has no tags.
-    set(GIT_VERSION 0.0.0)
-endif()
+include(common/cmake/prepare.cmake)
 
-project(reajoice VERSION ${GIT_VERSION})
+project(reajoice VERSION ${_version})
 
 include(FetchContent)
 
@@ -176,11 +167,11 @@ add_custom_command(
         "${_reaper_api_wants}"
     COMMAND
         ${CMAKE_COMMAND} "-DSDK_HEADER=${_reaper_sdk_header}" "-DSOURCES=${_reaper_api_users}"
-        "-DOUTPUT=${_reaper_api_wants}" -P "${PROJECT_SOURCE_DIR}/cmake/reaper-api-wants.cmake"
+        "-DOUTPUT=${_reaper_api_wants}" -P "${PROJECT_SOURCE_DIR}/common/cmake/reaper-api-wants.cmake"
     DEPENDS
         ${_reaper_api_users}
         "${_reaper_sdk_header}"
-        "${PROJECT_SOURCE_DIR}/cmake/reaper-api-wants.cmake"
+        "${PROJECT_SOURCE_DIR}/common/cmake/reaper-api-wants.cmake"
     COMMENT "Finding the REAPER API functions in use..."
     VERBATIM
 )

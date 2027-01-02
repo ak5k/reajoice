@@ -31,10 +31,12 @@ REAPER needs a unique action id: the second extension with the same one stays id
 
 ## Build
 
-You need CMake 3.28 or later, Git and a C++ compiler, and on Linux also Ninja and [JUCE's packages](https://github.com/juce-framework/JUCE/blob/master/docs/Linux%20Dependencies.md).
+You need CMake 4.2 or later, Git and a C++ compiler, and on Linux also Ninja and [JUCE's packages](https://github.com/juce-framework/JUCE/blob/master/docs/Linux%20Dependencies.md).
 
 Dependencies are fetched from GitHub with CMake `FetchContent`, and every configure updates them to the latest commit of their main branch: JUCE (its `master` branch holds the releases), WDL and reaper-sdk.
 The configure log names the commits.
+
+The submodule `common` is [reaper-common](https://github.com/ak5k/reaper-common), which shares the release workflows, the git hook and some CMake scripts with other extensions. Clone with `git clone --recurse-submodules`, or run `git submodule update --init` afterwards.
 
 Configure and build with the preset for your platform: `windows` (Visual Studio), `macos` (Xcode) or `linux` (Ninja).
 For REAPER's Windows ARM version, use `windows-arm64ec`: that REAPER is an ARM64EC program, which cannot load plain ARM64 extensions.

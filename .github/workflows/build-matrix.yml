@@ -57,6 +57,9 @@ jobs:
             libfreetype-dev libfontconfig1-dev \
             libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev \
             libglu1-mesa-dev mesa-common-dev
+          # Ubuntu 24.04 has one that is too old.
+          pipx install cmake
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -64,6 +67,7 @@ jobs:
           ref: ${{ inputs.checkout_ref }}
           # CMake reads the version from the tags.
           fetch-depth: 0
+          submodules: true # CMake moves it to the latest commit
 
       - name: Cache CMake deps
         uses: actions/cache@v6
