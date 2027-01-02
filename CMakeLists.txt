@@ -22,6 +22,7 @@ if(NOT DEFINED CMAKE_INSTALL_PREFIX AND NOT DEFINED ENV{CMAKE_INSTALL_PREFIX})
     )
 endif()
 
+set(USE_GIT_HOOKS ON)
 include(common/cmake/prepare.cmake)
 
 project(reajoice VERSION ${_version})
